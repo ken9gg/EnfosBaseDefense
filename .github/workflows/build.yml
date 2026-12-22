@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -13,7 +14,6 @@ jobs:
         run: |
           mkdir -p project
           unzip -o "EnfosBaseDefense_project(1).zip" -d project
-          find project -name build.gradle.kts -print
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -21,9 +21,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build APK
         run: |
           cd project/EnfosBaseDefense
+          sed -i '/android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' app/build.gradle.kts
           gradle assembleDebug
 
       - name: Upload APK
